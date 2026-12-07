@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediSync AI — Medicine Supply Intelligence Platform</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">+</div>
+      <div>
+        <h1>MediSync AI</h1>
+        <p class="subtitle">Predictive Healthcare Supply-Chain &amp; Redistribution Intelligence</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="sim-banner" class="sim-badge hidden">WHAT-IF SIMULATION ACTIVE</span>
+      <button id="btn-refresh" class="btn btn-ghost" title="Refresh analytics">Refresh</button>
+      <button id="btn-reset-demo" class="btn btn-secondary" title="Reset to Realistic 3-Facility Scenario">Reset Demo Data</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="Key Supply Metrics">
+      <article class="kpi-card kpi-critical">
+        <span class="kpi-label">Stockout Risk Alerts</span>
+        <div class="kpi-value" id="kpi-stockouts">—</div>
+        <span class="kpi-sub" id="kpi-stockouts-sub">Loading...</span>
+      </article>
+      <article class="kpi-card kpi-warning">
+        <span class="kpi-label">Expiry Wastage at Risk</span>
+        <div class="kpi-value" id="kpi-expiry">—</div>
+        <span class="kpi-sub" id="kpi-expiry-sub">FEFO simulation</span>
+      </article>
+      <article class="kpi-card kpi-teal">
+        <span class="kpi-label">Active Transfer Proposals</span>
+        <div class="kpi-value" id="kpi-transfers">—</div>
+        <span class="kpi-sub" id="kpi-transfers-sub">Potential savings</span>
+      </article>
+      <article class="kpi-card kpi-indigo">
+        <span class="kpi-label">Procurement Plan</span>
+        <div class="kpi-value" id="kpi-procurement">—</div>
+        <span class="kpi-sub" id="kpi-procurement-sub">Net of transfers</span>
+      </article>
+      <article class="kpi-card kpi-emerald">
+        <span class="kpi-label">Network Resilience</span>
+        <div class="kpi-value" id="kpi-resilience">—</div>
+        <span class="kpi-sub">Coverage + mitigation score</span>
+      </article>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="overview">Overview &amp; Decision AI</button>
+      <button class="tab" data-tab="redistribution">Smart Redistribution <span class="pill" id="pill-transfers">0</span></button>
+      <button class="tab" data-tab="expiry">Expiry Intelligence <span class="pill" id="pill-expiry">0</span></button>
+      <button class="tab" data-tab="procurement">Procurement Planning <span class="pill" id="pill-procurement">0</span></button>
+      <button class="tab" data-tab="simulator">Simulator &amp; Data Import</button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW & DECISION AI -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="grid-2col">
+        <!-- Cross-Facility Matrix -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Cross-Facility Inventory &amp; Runway Matrix</h2>
+              <p class="card-desc">Click any cell to inspect its 30-day ML consumption &amp; stockout trajectory.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="matrix-table" id="matrix-table">
+              <thead>
+                <tr id="matrix-head"></tr>
+              </thead>
+              <tbody id="matrix-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Depletion Chart -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Predictive Stock Depletion Curve</h2>
+              <p class="card-desc" id="chart-subtitle">Select a facility &amp; medicine cell</p>
+            </div>
+            <div class="chart-meta" id="chart-meta"></div>
+          </div>
+          <div id="depletion-chart" class="chart-box"></div>
+        </div>
+      </div>
+
+      <div class="grid-2col mt-16">
+        <!-- AI Decision Intelligence -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>AI Decision Intelligence Briefs</h2>
+              <p class="card-desc">Root-cause diagnosis, affected facilities, and quantified mitigation impact.</p>
+            </div>
+          </div>
+          <div id="insights-list" class="stack-list"></div>
+        </div>
+
+        <!-- AI Supply Copilot -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>AI Supply-Chain Copilot</h2>
+              <p class="card-desc">Ask why shortages occur, which transfers reduce risk, or check route constraints.</p>
+            </div>
+          </div>
+          <div class="prompt-chips">
+            <button class="chip" data-q="Why will Facility A run out of Medicine X and how do we prevent it?">Why Facility A Med X shortage?</button>
+            <button class="chip" data-q="Which medicine batches are at risk of expiring unused?">Expiry waste risks?</button>
+            <button class="chip" data-q="What transfers and procurement actions are recommended right now?">Action plan summary</button>
+            <button class="chip" data-q="Are there any cold-chain or transport constraints blocking transfers?">Cold-chain constraints?</button>
+          </div>
+          <form id="copilot-form" class="copilot-form">
+            <input id="copilot-input" type="text" placeholder="Ask about stockouts, expiry, transfers, or procurement..." required />
+            <button type="submit" class="btn btn-primary">Ask AI</button>
+          </form>
+          <div id="copilot-output" class="copilot-output">
+            <p class="muted">Select a quick question above or ask anything about the live supply network.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SMART REDISTRIBUTION -->
+    <section id="tab-redistribution" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Smart Inter-Facility Transfer Proposals</h2>
+            <p class="card-desc">Matched by urgency, donor safety stock, FEFO expiry window, distance, and cold-chain compliance. Completing a transfer updates live inventory.</p>
+          </div>
+        </div>
+        <div id="transfers-list" class="stack-list"></div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-header">
+          <div>
+            <h2>Route &amp; Cold-Chain Constraint Diagnostics</h2>
+            <p class="card-desc">Candidate transfers automatically blocked due to transport or cold-chain rules.</p>
+          </div>
+        </div>
+        <div id="blocked-list" class="stack-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: EXPIRY INTELLIGENCE -->
+    <section id="tab-expiry" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>FEFO Batch Expiry Intelligence</h2>
+            <p class="card-desc">Simulates First-Expired, First-Out dispensing against forecasted demand to pinpoint avoidable wastage.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Facility</th>
+                <th>Medicine</th>
+                <th>Batch</th>
+                <th>Qty</th>
+                <th>Expires In</th>
+                <th>Demand/Day</th>
+                <th>Projected Waste</th>
+                <th>Value at Risk</th>
+                <th>Urgency</th>
+                <th>Recommended Action</th>
+              </tr>
+            </thead>
+            <tbody id="expiry-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PROCUREMENT PLANNING -->
+    <section id="tab-procurement" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Intelligent Procurement Recommendations</h2>
+            <p class="card-desc">Purchase orders calculated from Reorder Point (ROP), safety stock, supplier lead time, and net inter-facility transfers.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>PO ID</th>
+                <th>Facility</th>
+                <th>Medicine</th>
+                <th>Order Qty</th>
+                <th>Est. Cost</th>
+                <th>Lead Time</th>
+                <th>Urgency</th>
+                <th>Status</th>
+                <th>AI Rationale</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="procurement-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SIMULATOR & DATA IMPORT -->
+    <section id="tab-simulator" class="tab-panel">
+      <div class="grid-2col">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>What-If Demand &amp; Stockout Simulator</h2>
+              <p class="card-desc">Test a demand surge or stock shock without modifying saved database inventory.</p>
+            </div>
+          </div>
+          <form id="sim-form" class="form-grid">
+            <label>
+              Facility
+              <select id="sim-facility"></select>
+            </label>
+            <label>
+              Medicine
+              <select id="sim-medicine"></select>
+            </label>
+            <label>
+              Demand Multiplier (<span id="sim-mult-val">1.5x</span>)
+              <input id="sim-mult" type="range" min="0.5" max="3.0" step="0.1" value="1.5" />
+            </label>
+            <label>
+              Override Current Stock (optional)
+              <input id="sim-stock" type="number" min="0" step="1" placeholder="Leave blank for current stock" />
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Run Simulation</button>
+              <button type="button" id="btn-clear-sim" class="btn btn-ghost">Exit Simulation</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Update Batch / Import CSV Inventory</h2>
+              <p class="card-desc">Add or adjust digital batch records and immediately recompute forecasts &amp; transfers.</p>
+            </div>
+          </div>
+          <form id="batch-form" class="form-grid">
+            <label>Facility <select id="batch-facility"></select></label>
+            <label>Medicine <select id="batch-medicine"></select></label>
+            <label>Batch Code <input id="batch-code" type="text" value="NEW-B01" required /></label>
+            <label>Quantity <input id="batch-qty" type="number" min="0" step="1" value="30" required /></label>
+            <label>Expiry Date <input id="batch-exp" type="date" required /></label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Save Batch</button>
+            </div>
+          </form>
+
+          <hr class="divider" />
+          <form id="csv-form" class="form-grid">
+            <label>
+              CSV Bulk Import (<code>facility_id,medicine_id,batch_code,quantity,expiry_date</code>)
+              <textarea id="csv-input" rows="4" placeholder="FAC-A,MED-X,CX-SURGE,25,2027-03-15"></textarea>
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-secondary">Import CSV</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

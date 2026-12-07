@@ -1,0 +1,14 @@
+[project]
+name = "medisync--ai"
+version = "0.1.0"
+description = "AI-powered Medicine Supply Intelligence Platform for predictive stockout prevention, expiry optimization, and smart redistribution."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+    "scipy>=1.14",
+    "pydantic>=2.8",
+    "httpx>=0.27",
+]
